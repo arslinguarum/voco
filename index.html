@@ -3,38 +3,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Voĉo · Texto a voz en esperanto</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="estilo.css">
-<script defer src="app.js?v=3"></script>
-<header><strong><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6245df"/><path d="M7 16v4m5-9v14m6-19v24m6-19v14m5-9v4" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>Voĉo</strong>
-<button id="help"><i>?</i> Cómo usar</button></header>
+<meta name="description" content="Escucha textos en esperanto y descárgalos en WAV. Gratis, sin registro y sin enviar tu texto.">
+<link rel="canonical" href="https://arslinguarum.github.io/voco/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voĉo">
+<meta property="og:title" content="Voĉo · Texto a voz en esperanto">
+<meta property="og:description" content="Escucha textos en esperanto y descárgalos en WAV. Gratis, sin registro y sin enviar tu texto.">
+<meta property="og:url" content="https://arslinguarum.github.io/voco/">
+<meta property="og:image" content="https://arslinguarum.github.io/voco/portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Voĉo, texto a voz en esperanto">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css?v=4">
+<script defer src="app.js?v=4"></script>
+<header><strong><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#6245df"/><path d="M7 16v4m5-9v14m6-19v24m6-19v14m5-9v4" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>Voĉo</strong>
+<nav><div id="langs" role="group" aria-label="Idioma"><button lang="es" data-lang="es" aria-label="Español">ES</button><button lang="eo" data-lang="eo" aria-label="Esperanto">EO</button></div>
+<button id="help"><i aria-hidden="true">?</i> <b data-t="help">Cómo usar</b></button></nav></header>
 <main>
 <div class="hero"><svg id="art" viewBox="0 0 420 150" aria-hidden="true"><defs><linearGradient id="t"><stop stop-color="#b9a2ff"/><stop offset=".5" stop-color="#5732e7"/><stop offset="1" stop-color="#ad81fb"/></linearGradient></defs></svg>
-<h1>Texto a voz <br>en <em>esperanto</em></h1></div>
+<h1 data-t="heading">Texto a voz <br>en <em>esperanto</em></h1></div>
 <section>
-<div class="row"><label for="text">Texto en esperanto</label><button id="clear"><svg viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg>Borrar</button></div>
-<textarea id="text" lang="eo" spellcheck="false" maxlength="600" placeholder="Escribe o pega tu texto aquí…">Saluton! Ĉu vi ŝatas Esperanton? Esperanto estas facila lingvo.</textarea>
+<div class="row"><label for="text" data-t="label">Texto en esperanto</label><button id="clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg><b>Borrar</b></button></div>
+<textarea id="text" lang="eo" spellcheck="false" aria-describedby="count" placeholder="Escribe o pega tu texto aquí…">Saluton! Ĉu vi ŝatas Esperanton? Esperanto estas facila lingvo.</textarea>
 <div class="row"><div id="keys"></div><small id="count"></small></div>
 <div class="options">
-<div class="voice"><span><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4m-3 0h6"/></svg></span><div>MC Speech<small>Voz polaca</small></div></div>
-<label class="speed" for="speed">Velocidad <output id="value">1.00×</output><input type="range" id="speed" min=".7" max="1.4" step=".05" value="1"></label>
-<button id="go"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>Generar voz</button>
+<div class="voice"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4m-3 0h6"/></svg></span><div>MC Speech<small data-t="voice">Voz polaca</small></div></div>
+<label class="speed" for="speed"><b data-t="speed">Velocidad</b> <output id="value">1,00×</output><input type="range" id="speed" min=".7" max="1.4" step=".05" value="1"></label>
+<button id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg><b data-t="go">Generar voz</b></button>
 </div>
+<small id="size" data-t="size">La primera vez se descargan unos 61 MB.</small>
 <div role="status" id="status"></div>
+<div id="work" hidden><progress id="bar" max="1" aria-labelledby="status"></progress><small id="percent" aria-hidden="true"></small><button id="cancel" data-t="cancel">Cancelar</button></div>
 </section>
 <section class="player">
 <div><b id="title">Audio de ejemplo</b><small id="info">WAV · 22,05 kHz</small></div>
 <audio controls src="ejemplo.wav" aria-label="Escuchar audio"></audio>
-<a id="save" download="voco-ejemplo.wav" href="ejemplo.wav"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descargar WAV</a>
+<a id="save" download="voco-ejemplo.wav" href="ejemplo.wav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><b data-t="save">Descargar WAV</b></a>
 </section>
-<footer><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Tu texto se procesa en este dispositivo.</footer>
+<footer><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><b data-t="privacy">Tu texto se procesa en este dispositivo.</b></footer>
 </main>
-<dialog><form method="dialog"><button aria-label="Cerrar">×</button></form>
-<h2>Cómo usar Voĉo</h2>
-<p>1. Escribe hasta 600 caracteres en esperanto. Usa las teclas especiales o escribe <b>cx, gx, hx, jx, sx, ux</b> para obtener ĉ, ĝ, ĥ, ĵ, ŝ, ŭ.</p>
-<p>2. Ajusta la velocidad. Prueba 0.85× para practicar o 1.00× para conversar. Pulsa <b>Generar voz</b>. La primera vez se cargan unos 75 MB en el navegador.</p>
+<dialog aria-labelledby="guide"><form method="dialog"><button aria-label="Cerrar">×</button></form>
+<div data-t="guide"><h2 id="guide">Cómo usar Voĉo</h2>
+<p>1. Escribe hasta 600 caracteres en esperanto. Usa las teclas especiales o escribe <b>cx, gx, hx, jx, sx, ux</b> para obtener ĉ, ĝ, ĥ, ĵ, ŝ, ŭ. Pulsa ⇧ para las mayúsculas.</p>
+<p>2. Ajusta la velocidad. Prueba 0,85× para practicar o 1,00× para conversar. Pulsa <b>Generar voz</b>. La primera vez se descargan unos 61 MB y el navegador los guarda para las siguientes.</p>
 <p>3. Escucha el resultado y pulsa <b>Descargar WAV</b>. Si editas el texto o la velocidad, genera el audio de nuevo.</p>
-<p>La voz polaca MC Speech aproxima la pronunciación del esperanto. Usa un navegador actualizado con WebAssembly.</p>
+<p>La voz polaca MC Speech aproxima la pronunciación del esperanto. Los nombres con letras ajenas al alfabeto se leen con la grafía más cercana, como «Marx» → «marks». Si un nombre tiene forma propia en esperanto, escríbela: Londono, Vaŝingtono. Usa un navegador actualizado con WebAssembly.</p>
 <p><a href="llms.txt" lang="en">Guía para agentes de IA y terminal (EN)</a></p>
-<p><a href="https://github.com/arslinguarum/voco">Código fuente y licencias</a></p></dialog>
+<p><a href="https://github.com/arslinguarum/voco">Código fuente y licencias</a></p></div></dialog>
 </html>

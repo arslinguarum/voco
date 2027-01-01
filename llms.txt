@@ -29,6 +29,6 @@ One JSON result per nonblank line, in order, with a 1-based line number. Failure
     import { synthesize } from './motor.mjs'
     const wav = await synthesize('Saluton!', 1) // ArrayBuffer
 
-Use sequential calls to reuse a loaded session. Text accepts Esperanto letters, x-system, numbers and basic punctuation. Limit 600 characters, 60 segments, 80 characters per word and 1200 characters after normalization. Speed is optional, 0.7 to 1.4, default 1. Split longer texts at sentence boundaries.
+Use sequential calls to reuse a loaded session. Text accepts Esperanto letters, x-system, numbers and basic punctuation. 1.500 is read as a thousand and 3,14 or 3.14 as decimals; 1,500 is read as a decimal. Percentages, ordinals such as 15-a and common abbreviations are expanded. Foreign letters use the closest Esperanto spelling, emoji are skipped and line breaks pause. Other characters throw a RangeError with code "characters" and the characters in detail. Limit 600 characters, 60 segments, 80 characters per word and 1200 characters after normalization. Speed is optional, 0.7 to 1.4, default 1. Split longer texts at sentence boundaries.
 
 Source and licensing: https://github.com/arslinguarum/voco

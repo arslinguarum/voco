@@ -18,9 +18,9 @@ node voco.mjs "Ĉu vi ŝatas Esperanton?" -o demando.wav
 
 ## Kiel uzi Voĉon
 
-Skribu ĝis 600 signojn. Uzu la butonojn por ĉ, ĝ, ĥ, ĵ, ŝ, ŭ aŭ tajpu cx, gx, hx, jx, sx, ux. Elektu la rapidecon kaj alklaku **Generar voz**. La unua fojo postulas ĉirkaŭ 75 MB da datumoj. Alklaku **Descargar WAV** por konservi la sonon.
+Skribu ĝis 600 signojn. Uzu la butonojn por ĉ, ĝ, ĥ, ĵ, ŝ, ŭ aŭ tajpu cx, gx, hx, jx, sx, ux. Elektu la rapidecon kaj alklaku **Krei voĉon**. La unua fojo elŝutas ĉirkaŭ 61 MB, kaj la retumilo konservas ilin por la sekvaj. Alklaku **Elŝuti WAV** por konservi la sonon. La butonoj **ES** kaj **EO** ŝanĝas la lingvon de la paĝo.
 
-Voĉo uzas nur la polan voĉon MC Speech. La prononco estas proksimuma. Ekzemple, h kaj ĥ povas soni same.
+Voĉo uzas nur la polan voĉon MC Speech. La prononco estas proksimuma, precipe por h kaj ĥ.
 
 ## Loka uzo
 
@@ -34,6 +34,6 @@ Malfermu http://127.0.0.1:8080 en moderna retumilo kun WebAssembly SIMD. Por hal
 
 ## Kontribuoj
 
-Proponu ŝanĝojn per GitHub. Por raporti prononcan problemon, aldonu la frazon, la atendatan prononcon kaj la retumilon. La dosiero motor.mjs enhavas la regulojn pri prononco kaj akcento.
+Proponu ŝanĝojn per GitHub. Por raporti prononcan problemon, aldonu la frazon, la atendatan prononcon kaj la retumilon. La dosiero texto.mjs preparas nombrojn, mallongigojn kaj fremdajn literojn. La dosiero motor.mjs enhavas la regulojn pri prononco kaj akcento.
 
 La propra kodo de Voĉo estas disponebla laŭ la [MIT-permesilo](LICENSE). Vidu la [informojn pri la voĉo kaj la aliaj komponantoj](NOTICE.md).

@@ -1,60 +1,85 @@
 import * as ort from './ort.wasm.min.mjs'
+import {lines,VocoError} from './texto.mjs?v=4'
 ort.env.wasm.numThreads=1
 let model, map
 const node=typeof process!=='undefined' && !!process.versions?.node
-async function read(path){
-  const url=new URL(path,import.meta.url)
-  if(node){
-    const {readFile}=await import('node:fs/promises')
-    return readFile(url)
+// Exact sizes drive the progress bar and reject incomplete downloads.
+export const files={
+  'voz.json':6205,'voz-aa':16777216,'voz-ab':16777216,'voz-ac':16777216,'voz-ad':12890336,
+  'ort-wasm-simd-threaded.wasm':11210254
+}
+// Start of the SHA-256 of the model and runtime in recursos.json. Change it when they change.
+export const edition='voco-4c926111-71aef049'
+const simd=Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11)
+async function openStore(){
+  try{
+    for(const name of await caches.keys())
+      if(name.startsWith('voco-')&&name!==edition)await caches.delete(name)
+    return await caches.open(edition)
+  }catch{return null}
+}
+async function download(path,store,received){
+  const url=new URL(path,import.meta.url),size=files[path]
+  const saved=await store?.match(url).catch(()=>null)
+  if(saved){
+    const bytes=new Uint8Array(await saved.arrayBuffer())
+    if(bytes.length===size){received(size);return bytes}
   }
   const res=await fetch(url)
-  if(!res.ok)throw Error(path)
-  return new Uint8Array(await res.arrayBuffer())
+  if(!res.ok||!res.body)throw Error(path)
+  const bytes=new Uint8Array(size)
+  let offset=0
+  for(const reader=res.body.getReader();;){
+    const {done,value}=await reader.read()
+    if(done)break
+    if(offset+value.length>size)throw Error(path)
+    bytes.set(value,offset);offset+=value.length
+    received(value.length)
+  }
+  if(offset!==size)throw Error(path)
+  await store?.put(url,new Response(bytes)).catch(()=>{})
+  return bytes
+}
+async function readAll(progress){
+  const names=Object.keys(files)
+  if(node){
+    const {readFile}=await import('node:fs/promises')
+    return Promise.all(names.map(name=>readFile(new URL(name,import.meta.url))))
+  }
+  const store=await openStore()
+  const total=Object.values(files).reduce((a,b)=>a+b)
+  let sum=0,last=0
+  const received=n=>{
+    sum+=n
+    const percent=Math.floor(sum/total*100)
+    if(percent>last)progress({stage:'load',value:(last=percent)/100})
+  }
+  return Promise.all(names.map(name=>download(name,store,received)))
 }
 let loading
 async function load(progress){
-  progress('Preparando MC Speech… Primera carga de 75 MB.')
-  if(node)ort.env.wasm.wasmBinary=await read('ort-wasm-simd-threaded.wasm')
-  map=JSON.parse(new TextDecoder().decode(await read('voz.json'))).phoneme_id_map
-  const parts=await Promise.all(['aa','ab','ac','ad'].map(id=>read('voz-'+id)))
+  if(!WebAssembly.validate(simd))throw new VocoError('browser','Se necesita WebAssembly SIMD. Actualiza el navegador.')
+  progress({stage:'load',value:0})
+  let config,parts,wasm
+  try{[config,...parts]=await readAll(progress);wasm=parts.pop()}
+  catch{throw new VocoError('download','No se pudo descargar la voz. Revisa la conexión y vuelve a intentarlo.')}
+  progress({stage:'start'})
+  ort.env.wasm.wasmBinary=wasm
+  map=JSON.parse(new TextDecoder().decode(config)).phoneme_id_map
   const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0))
   let offset=0
   for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}
   model=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})
 }
-const digits='nul unu du tri kvar kvin ses sep ok naŭ'.split(' ')
-function number(n){
-  if(n<10)return digits[n]
-  for(const [base,name] of [[1000,'mil'],[100,'cent'],[10,'dek']]){
-    if(n>=base){
-      const q=Math.floor(n/base),r=n%base
-      return (q===1?'':number(q)+(base===1000?' ':''))+name+(r?' '+number(r):'')
-    }
-  }
-}
-function lines(text){
-  const s=text.normalize().toLowerCase().replace(/([cghjsu])x/g,(_,c)=>'ĉĝĥĵŝŭ'['cghjsu'.indexOf(c)])
-    .replace(/[0-9]+/g,n=>' '+(n.length<=6&&n[0]!=='0'?number(+n):Array.from(n,d=>digits[d]).join(' '))+' ')
-    .replace(/[–—…;:]+/g,', ').replace(/["“”«»()'’()-]/g,' ').replace(/\s+/g,' ').trim()
-  if(!/[aeiou]/.test(s)||/[^a-pr-vzĉĝĥĵŝŭ .,!?]/.test(s))return []
-  const result=[]
-  for(const [,body,end] of s.matchAll(/([^.!?]+)([.!?]*)/g)){
-    let chunk=''
-    for(const word of body.replace(/^[ ,]+|[ ,]+$/g,'').split(' ')){
-      if(chunk.length+word.length>135){result.push(chunk+',');chunk=''}
-      chunk+=(chunk?' ':'')+word
-    }
-    if(chunk)result.push(chunk+(end[0]||'.'))
-  }
-  return result.flatMap(line=>line.split(/(?<=(?:^|[ ,])(?:sed|sub|apud),) *(?=[a-zĉĝĥĵŝŭ])/))
-}
 // The Polish voice needs a longer velar fricative to contrast ĥ with h.
 const ipa={c:'ts',ĉ:'tʃ',e:'ɛ',g:'ɡ',ĝ:'dʒ',h:'h',ĥ:'xxx',ĵ:'ʒ',o:'ɔ',ŝ:'ʃ',ŭ:'w'}
 function phones(word,offset,line){
+  // Elision keeps the stress of the full word: esper’ is espero without its o.
+  const elided=word.endsWith('’')
+  if(elided)word=word.slice(0,-1)
   const vowels=[...word.matchAll(/[aeiou]/g)]
   if(vowels.length&&!/^(la|de|al|en|kaj|ke|por|kun|el)$/.test(word)){
-    const i=(vowels.at(-2)||vowels[0]).index
+    const i=(vowels.at(elided?-1:-2)||vowels[0]).index
     word=word.slice(0,i)+'ˈ'+word.slice(i)
   }
   // Mark hiatus only after calculating stress from the original spelling.
@@ -78,7 +103,7 @@ export function pronunciation(line){
   return line
     .replace(/s (?=teoj?n?(?:[ ,.!?]|$))/g,'s|')
     .replace(linked,'$1|')
-    .replace(/[a-zĉĝĥĵŝŭ]+/g,phones).replaceAll('|','')
+    .replace(/[a-zĉĝĥĵŝŭ]+’?/g,phones).replaceAll('|','')
 }
 
 // Use a trailing /s/ as an acoustic marker and remove it at its onset.
@@ -164,17 +189,16 @@ function wav(parts){
   return buf
 }
 export async function synthesize(text,speed=1,progress=()=>{}){
-  if(typeof text!=='string'||text.length>600)throw new RangeError('Se admiten hasta 600 caracteres.')
-  if(!Number.isFinite(speed)||speed<.7||speed>1.4)throw new RangeError('Velocidad válida entre 0.7 y 1.4.')
+  if(typeof text!=='string'||text.length>600)throw new VocoError('length','Se admiten hasta 600 caracteres.')
+  if(!Number.isFinite(speed)||speed<.7||speed>1.4)throw new VocoError('speed','Velocidad válida entre 0.7 y 1.4.')
   const chunks=lines(text)
-  if(!chunks.length)throw new RangeError('Usa palabras en esperanto, números y puntuación básica.')
   if(chunks.join('').length>1200||chunks.length>60||chunks.some(s=>/[^ ,.!?]{81}/.test(s)))
-    throw new RangeError('Acorta las palabras, los números o el número de frases.')
+    throw new VocoError('complex','Acorta las palabras, los números o el número de frases.')
   loading??=load(progress).catch(error=>{loading=null;throw error})
   await loading
   const parts=[]
   for(const [i,line] of chunks.entries()){
-    progress('Generando voz… '+(i+1)+' de '+chunks.length)
+    progress({stage:'speak',part:i+1,parts:chunks.length})
     parts.push(...await speak(line,speed))
   }
   return wav(parts)
@@ -182,11 +206,11 @@ export async function synthesize(text,speed=1,progress=()=>{}){
 if(!node && typeof WorkerGlobalScope!=='undefined' && self instanceof WorkerGlobalScope){
   self.onmessage=async({data:{text,speed}})=>{
     try{
-      const audio=await synthesize(text,speed,message=>postMessage(message))
+      const audio=await synthesize(text,speed,progress=>postMessage({progress}))
       postMessage({audio},[audio])
     }catch(e){
       console.error(e)
-      postMessage({error:e instanceof RangeError?e.message:'No se pudo generar la voz. Recarga la página y prueba con un texto más corto.'})
+      postMessage({error:e instanceof VocoError?e.code:'unknown',detail:e.detail})
     }
   }
 }

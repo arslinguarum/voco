@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync,statSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -76,4 +76,48 @@ test('voiced stops before voiceless sounds work in multi-part sentences',async()
     check(b)
     assert.ok(b.length>2*44100)
   }
+})
+
+test('numbers keep their value',async()=>{
+  const {lines}=await import('./texto.mjs')
+  for(const [text,expected] of [
+    ['1.500 eŭroj','mil kvincent eŭroj.'],['1\u00a0500','mil kvincent.'],['1,234.5','mil ducent tridek kvar komo kvin.'],
+    ['3.14','tri komo unu kvar.'],['3,14','tri komo unu kvar.'],['-5 gradoj','minus kvin gradoj.'],
+    ['1000000','unu miliono.'],['2.000.000','du milionoj.'],['600123456','ses nul nul unu du tri kvar kvin ses.'],
+    ['je 10:30','je dek tridek.'],['15.7.2027','dek kvin sep du mil dudek sep.'],['1,2,3','unu, du, tri.'],
+    ['la 15-a de julio','la dek kvina de julio.'],['1%','unu procento.'],['25%','dudek kvin procentoj.'],
+    ['007','nul nul sep.'],['999999','naŭcent naŭdek naŭ mil naŭcent naŭdek naŭ.']
+  ])assert.deepEqual(lines(text),[expected],text)
+  assert.deepEqual(lines('En 1887. Poste'),['en mil okcent okdek sep.','poste.'])
+})
+
+test('unsupported characters are adapted or named',async()=>{
+  const {lines}=await import('./texto.mjs')
+  for(const [text,expected] of [
+    ['José en New York','jose en novjorko.'],['Mi vidis New Yorkon.','mi vidis novjorkon.'],['Nov-Jorkio','nov jorkio.'],['Marx','marks.'],['Wikipedia','vikipedia.'],['jes & ne','jes kaj ne.'],
+    ['Saluton 😀!','saluton!'],['• unu','unu.'],['Cxu vi sxatas?','ĉu vi ŝatas?'],
+    ['bv. legi, ekz. Zamenhof','bonvolu legi, ekzemple zamenhof.'],['pomoj ktp.','pomoj kaj tiel plu.']
+  ])assert.deepEqual(lines(text),[expected],text)
+  assert.throws(()=>lines('a@b 字 @'),{name:'RangeError',code:'characters',detail:'@ 字'})
+  assert.throws(()=>lines('!!!'),{code:'empty'})
+})
+
+test('line breaks pause and elided words keep their stress',async()=>{
+  const {lines}=await import('./texto.mjs')
+  const {pronunciation:p}=await import('./motor.mjs')
+  assert.deepEqual(lines('Unua linio\nDua linio\ndaŭro\n\nfino.'),['unua linio.','dua linio, daŭro.','fino.'])
+  const say=text=>lines(text).map(p).join(' ')
+  assert.equal(say("La esper' vivas"),'la ɛspˈɛr vˈivas.')
+  assert.equal(say("amik' mia"),'amˈik mˈi-ja.')
+  assert.equal(say("l'espero, dank' al vi"),'l ɛspˈɛrɔ, dˈaŋk al vˈi.')
+  assert.equal(say("'amiko' mia"),say('amiko mia'))
+})
+
+test('download sizes and cache edition match the published files',async()=>{
+  const {files,edition}=await import('./motor.mjs')
+  for(const [name,size] of Object.entries(files))
+    assert.equal(statSync(new URL(name,import.meta.url)).size,size,name)
+  const sources=JSON.parse(readFileSync(new URL('recursos.json',import.meta.url)))
+  const short=name=>sources[name][1].slice(0,8)
+  assert.equal(edition,`voco-${short('voz.onnx')}-${short('ort-wasm-simd-threaded.wasm')}`)
 })
