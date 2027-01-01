@@ -6,6 +6,16 @@
 
 Voĉo laŭtlegas Esperantan tekston rekte en via retumilo. Vi povas aŭskulti la rezulton kaj elŝuti WAV-dosieron sen registriĝo aŭ pago. La teksto restas en via aparato.
 
+## AI-agentoj kaj komandlinio
+
+Per Node.js 22 aŭ pli nova vi povas krei WAV-dosierojn sen retumilo aŭ aldonaj pakaĵoj. Klonu la deponejon unufoje. Por pluraj dosieroj uzu `node voco.mjs --batch`. Vidu la [gvidilon por agentoj](llms.txt).
+
+```sh
+git clone --depth 1 https://github.com/arslinguarum/voco.git
+cd voco
+node voco.mjs "Ĉu vi ŝatas Esperanton?" -o demando.wav
+```
+
 ## Kiel uzi Voĉon
 
 Skribu ĝis 600 signojn. Uzu la butonojn por ĉ, ĝ, ĥ, ĵ, ŝ, ŭ aŭ tajpu cx, gx, hx, jx, sx, ux. Elektu la rapidecon kaj alklaku **Generar voz**. La unua fojo postulas ĉirkaŭ 75 MB da datumoj. Alklaku **Descargar WAV** por konservi la sonon.

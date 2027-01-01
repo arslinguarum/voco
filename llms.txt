@@ -1,0 +1,34 @@
+# Voĉo — local Esperanto speech for agents
+
+Use Node.js 22+ and the local CLI. No browser, extension, server, credentials or npm install required. GitHub Pages serves static files only. Synthesis runs offline on the machine executing the command, using only Polish MC Speech.
+
+## Get the engine once (about 75 MB)
+
+    git clone --depth 1 https://github.com/arslinguarum/voco.git
+    cd voco
+
+## Generate a WAV
+
+    node voco.mjs "Ĉu vi ŝatas Esperanton?" -o question.wav -s 1
+    node voco.mjs -o lesson.wav < lesson.txt
+    node voco.mjs "Saluton!" > hello.wav
+
+Use a fresh output path. With -o the CLI refuses to overwrite files and prints JSON with ok, output, bytes and seconds. Without -o stdout is binary WAV, mono PCM16 at 22050 Hz. Shell redirection can overwrite files. Errors go to stderr with nonzero exit status. Pass arbitrary text via stdin or argument arrays, never interpolate it into a shell command.
+
+## Generate many files
+
+Run node voco.mjs --batch and send UTF-8 JSON Lines to stdin. Keep the process open to reuse the model. Use paths you control, relative to the working directory or absolute. The parent directory must exist.
+
+    {"text":"Saluton!","output":"01.wav"}
+    {"text":"Cxu vi sxatas Esperanton?","speed":0.85,"output":"02.wav"}
+
+One JSON result per nonblank line, in order, with a 1-based line number. Failures return ok=false and error. The process continues and exits with status 1 at EOF if any job failed.
+
+## JavaScript API
+
+    import { synthesize } from './motor.mjs'
+    const wav = await synthesize('Saluton!', 1) // ArrayBuffer
+
+Use sequential calls to reuse a loaded session. Text accepts Esperanto letters, x-system, numbers and basic punctuation. Limit 600 characters, 60 segments, 80 characters per word and 1200 characters after normalization. Speed is optional, 0.7 to 1.4, default 1. Split longer texts at sentence boundaries.
+
+Source and licensing: https://github.com/arslinguarum/voco

@@ -1,18 +1,26 @@
 import * as ort from './ort.wasm.min.mjs'
 ort.env.wasm.numThreads=1
 let model, map
+const node=typeof process!=='undefined' && !!process.versions?.node
 async function read(path){
-  const res=await fetch(path)
-  if(!res.ok) throw Error(path)
-  return res
+  const url=new URL(path,import.meta.url)
+  if(node){
+    const {readFile}=await import('node:fs/promises')
+    return readFile(url)
+  }
+  const res=await fetch(url)
+  if(!res.ok)throw Error(path)
+  return new Uint8Array(await res.arrayBuffer())
 }
-async function load(){
-  postMessage('Preparando MC Speech… Primera carga de 75 MB.')
-  map=(await (await read('voz.json')).json()).phoneme_id_map
-  const parts=await Promise.all(['aa','ab','ac','ad'].map(async id=>(await read('voz-'+id)).arrayBuffer()))
+let loading
+async function load(progress){
+  progress('Preparando MC Speech… Primera carga de 75 MB.')
+  if(node)ort.env.wasm.wasmBinary=await read('ort-wasm-simd-threaded.wasm')
+  map=JSON.parse(new TextDecoder().decode(await read('voz.json'))).phoneme_id_map
+  const parts=await Promise.all(['aa','ab','ac','ad'].map(id=>read('voz-'+id)))
   const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0))
   let offset=0
-  for(const p of parts){bytes.set(new Uint8Array(p),offset);offset+=p.byteLength}
+  for(const p of parts){bytes.set(p,offset);offset+=p.byteLength}
   model=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})
 }
 const digits='nul unu du tri kvar kvin ses sep ok naŭ'.split(' ')
@@ -76,19 +84,30 @@ function wav(parts){
   for(const p of parts)for(const x of p)u16(Math.round(x*29000/peak))
   return buf
 }
-self.onmessage=async({data:{text,speed}})=>{
-  try{
-    const chunks=lines(text)
-    if(!chunks.length)return postMessage({error:'Usa palabras en esperanto, números y puntuación básica.'})
-    if(chunks.join('').length>1200||chunks.length>60||chunks.some(s=>/[^ ,.!?]{81}/.test(s)))
-      return postMessage({error:'Acorta las palabras, los números o el número de frases.'})
-    if(!model)await load()
-    const parts=[]
-    for(const [i,line] of chunks.entries()){
-      postMessage('Generando voz… '+(i+1)+' de '+chunks.length)
-      parts.push(...await speak(line,speed))
+export async function synthesize(text,speed=1,progress=()=>{}){
+  if(typeof text!=='string'||text.length>600)throw new RangeError('Se admiten hasta 600 caracteres.')
+  if(!Number.isFinite(speed)||speed<.7||speed>1.4)throw new RangeError('Velocidad válida entre 0.7 y 1.4.')
+  const chunks=lines(text)
+  if(!chunks.length)throw new RangeError('Usa palabras en esperanto, números y puntuación básica.')
+  if(chunks.join('').length>1200||chunks.length>60||chunks.some(s=>/[^ ,.!?]{81}/.test(s)))
+    throw new RangeError('Acorta las palabras, los números o el número de frases.')
+  loading??=load(progress).catch(error=>{loading=null;throw error})
+  await loading
+  const parts=[]
+  for(const [i,line] of chunks.entries()){
+    progress('Generando voz… '+(i+1)+' de '+chunks.length)
+    parts.push(...await speak(line,speed))
+  }
+  return wav(parts)
+}
+if(!node && typeof WorkerGlobalScope!=='undefined' && self instanceof WorkerGlobalScope){
+  self.onmessage=async({data:{text,speed}})=>{
+    try{
+      const audio=await synthesize(text,speed,message=>postMessage(message))
+      postMessage({audio},[audio])
+    }catch(e){
+      console.error(e)
+      postMessage({error:e instanceof RangeError?e.message:'No se pudo generar la voz. Recarga la página y prueba con un texto más corto.'})
     }
-    const audio=wav(parts)
-    postMessage({audio},[audio])
-  }catch(e){console.error(e);postMessage({error:'No se pudo generar la voz. Recarga la página y prueba con un texto más corto.'})}
+  }
 }

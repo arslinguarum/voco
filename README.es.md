@@ -4,6 +4,16 @@
 
 Aplicación gratuita para escuchar esperanto y descargar WAV. Utiliza únicamente la voz polaca MC Speech. La síntesis se realiza en el navegador. El texto nunca se envía al servidor.
 
+## Agentes de IA y terminal
+
+Con Node.js 22 o posterior puedes generar WAV sin navegador, extensiones ni paquetes adicionales. Clona el repositorio una vez. Para generar varios archivos con el modelo en memoria, usa `node voco.mjs --batch`. Consulta la [guía para agentes](llms.txt) para usar JSON Lines, entrada estándar o la API de JavaScript.
+
+```sh
+git clone --depth 1 https://github.com/arslinguarum/voco.git
+cd voco
+node voco.mjs "Ĉu vi ŝatas Esperanton?" -o demando.wav
+```
+
 ## Uso local
 
 Descomprime el ZIP en una carpeta nueva. Desde esa carpeta, con Python 3, curl y conexión a internet para la preparación inicial, ejecuta

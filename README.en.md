@@ -8,6 +8,16 @@ Generate Esperanto speech in your browser and download a WAV file for free. No a
 
 Enter up to 600 characters. Use ĉ, ĝ, ĥ, ĵ, ŝ, ŭ or type cx, gx, hx, jx, sx, ux. Choose a speed and press **Generar voz**, then **Descargar WAV**. The first generation loads about 75 MB. The only voice is Polish MC Speech. Pronunciation is approximate, particularly for h and ĥ.
 
+## AI agents and CLI
+
+With Node.js 22+ you can generate WAV files offline without a browser or extra packages. Clone once and use `node voco.mjs --batch` for multiple files. See the [agent guide](llms.txt) for JSON Lines, stdin and the JavaScript API.
+
+```sh
+git clone --depth 1 https://github.com/arslinguarum/voco.git
+cd voco
+node voco.mjs "Ĉu vi ŝatas Esperanton?" -o demando.wav
+```
+
 ## Run locally
 
 Download the project and run this command in its directory.
