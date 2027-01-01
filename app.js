@@ -37,7 +37,7 @@ const page={es:{},eo:{
 <p>1. Tajpu ĝis 600 signojn en Esperanto. Uzu la specialajn klavojn aŭ tajpu <b>cx, gx, hx, jx, sx, ux</b> por ricevi ĉ, ĝ, ĥ, ĵ, ŝ, ŭ. Premu ⇧ por majuskloj.</p>
 <p>2. Elektu la rapidon. Provu 0,85× por ekzerciĝi aŭ 1,00× por konversacii. Premu <b>Krei voĉon</b>. La unua fojo elŝutas ĉirkaŭ 61 MB, kaj la retumilo konservas ilin por la sekvaj.</p>
 <p>3. Aŭskultu la rezulton kaj premu <b>Elŝuti WAV</b>. Se vi ŝanĝas la tekston aŭ la rapidon, kreu la sonon denove.</p>
-<p>La pola voĉo MC Speech proksimume redonas la prononcon de Esperanto. Nomoj kun fremdaj literoj estas legataj laŭ la plej proksima skribo, ekzemple «New York» → «nev jork». Uzu ĝisdatan retumilon kun WebAssembly.</p>
+<p>La pola voĉo MC Speech proksimume redonas la prononcon de Esperanto. Nomoj kun fremdaj literoj estas legataj laŭ la plej proksima skribo, ekzemple «Marx» → «marks». Se nomo havas propran Esperantan formon, tajpu ĝin: Londono, Vaŝingtono. Uzu ĝisdatan retumilon kun WebAssembly.</p>
 <p><a href="llms.txt" lang="en">Gvidilo por AI-agentoj kaj komandlinio (EN)</a></p>
 <p><a href="https://github.com/arslinguarum/voco">Fontkodo kaj permesiloj</a></p>`
 }}

@@ -60,13 +60,15 @@ function expand(text){
 }
 const letters='a-pr-vzĉĝĥĵŝŭ'
 const foreign={q:'k',w:'v',x:'ks',ñ:'nj',ß:'ss',ł:'l',ø:'o',đ:'d',æ:'ae',œ:'oe',ı:'i'}
-// Closest Esperanto spelling for names such as José, New York or Wikipedia.
+// Closest Esperanto spelling for names such as José or Marx.
 function adapt(s){
   return s.replace(/qu/g,'kv').replace(/[^\P{L}a-pr-vzĉĝĥĵŝŭ]/gu,c=>foreign[c]??(c==='y'?c:c.normalize('NFD').replace(/\p{M}/gu,'')))
     .replace(/[qwx]/g,c=>foreign[c]).replace(/y(?=[aeiou])/g,'j').replace(/y/g,'i')
 }
 function clean(text){
   let s=expand(text.normalize()).toLowerCase().normalize()
+    // The city has its own Esperanto name. Novjorkio is the state.
+    .replace(/(?<!\p{L})new[\s-]+york(?:\s+city)?(?:-?o?(n))?(?!\p{L})/gu,'novjorko$1')
     .replace(/([cghjsu])x/g,(_,c)=>'ĉĝĥĵŝŭ'['cghjsu'.indexOf(c)])
     .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200b-\u200d\u2060\ufe0e\ufe0f\u20e3\ufeff]/gu,' ')
     .replace(/[•·▪◦‣●*_#|\/\\]/g,' ')

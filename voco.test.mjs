@@ -94,7 +94,7 @@ test('numbers keep their value',async()=>{
 test('unsupported characters are adapted or named',async()=>{
   const {lines}=await import('./texto.mjs')
   for(const [text,expected] of [
-    ['José en New York','jose en nev jork.'],['Wikipedia','vikipedia.'],['jes & ne','jes kaj ne.'],
+    ['José en New York','jose en novjorko.'],['Mi vidis New Yorkon.','mi vidis novjorkon.'],['Nov-Jorkio','nov jorkio.'],['Marx','marks.'],['Wikipedia','vikipedia.'],['jes & ne','jes kaj ne.'],
     ['Saluton 😀!','saluton!'],['• unu','unu.'],['Cxu vi sxatas?','ĉu vi ŝatas?'],
     ['bv. legi, ekz. Zamenhof','bonvolu legi, ekzemple zamenhof.'],['pomoj ktp.','pomoj kaj tiel plu.']
   ])assert.deepEqual(lines(text),[expected],text)
