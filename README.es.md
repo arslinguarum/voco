@@ -2,7 +2,7 @@
 
 [Voĉo ↗](https://arslinguarum.github.io/voco/)
 
-Aplicación gratuita para escuchar esperanto y descargar WAV. Utiliza únicamente la voz polaca MC Speech. La síntesis se realiza en el navegador. El texto nunca se envía al servidor.
+Aplicación gratuita para escuchar esperanto y descargar WAV. Utiliza únicamente la voz polaca MC Speech. La síntesis se realiza en el navegador. El texto nunca se envía al servidor. La página está en español y en esperanto.
 
 ## Agentes de IA y terminal
 
@@ -16,18 +16,17 @@ node voco.mjs "Ĉu vi ŝatas Esperanton?" -o demando.wav
 
 ## Uso local
 
-Descomprime el ZIP en una carpeta nueva. Desde esa carpeta, con Python 3, curl y conexión a internet para la preparación inicial, ejecuta
+Descarga el proyecto y, desde su carpeta, ejecuta
 
 ```sh
-python3 preparar.py
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Abre http://127.0.0.1:8080 en un navegador moderno con WebAssembly SIMD. Escribe «Ĉu vi ŝatas Esperanton?», pulsa Generar voz y descarga el WAV. Usa Ctrl+C para detener el servidor. Tras la preparación puedes trabajar sin internet.
+Abre http://127.0.0.1:8080 en un navegador moderno con WebAssembly SIMD. Escribe «Ĉu vi ŝatas Esperanton?», pulsa Generar voz y descarga el WAV. Usa Ctrl+C para detener el servidor. El repositorio ya incluye el modelo. Para descargar de nuevo el motor y la voz desde su origen, ejecuta python3 preparar.py con curl y conexión a internet.
 
 ## Cómo contribuir
 
-La interfaz está en index.html, estilo.css y app.js. La pronunciación, el acento y la síntesis están en motor.mjs. Para proponer una mejora fonética incluye el texto, la pronunciación esperada y el navegador de prueba. Comprueba también el sistema X con «Cxu vi sxatas Esperanton?». La voz aproxima algunos sonidos, en particular h y ĥ.
+La interfaz está en index.html, estilo.css y app.js. Los números, las abreviaturas y las letras ajenas al esperanto se tratan en texto.mjs. La pronunciación, el acento y la síntesis están en motor.mjs. Para proponer una mejora fonética incluye el texto, la pronunciación esperada y el navegador de prueba. Comprueba también el sistema X con «Cxu vi sxatas Esperanton?». La voz aproxima algunos sonidos, en particular h y ĥ.
 
 ## Licencias y recursos
 
