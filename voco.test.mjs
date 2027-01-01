@@ -54,3 +54,26 @@ test('link final stops without changing stress or real vowels',async()=>{
     assert.ok(samples.slice(-5000).every(x=>x===0))
   }
 })
+
+test('MC Speech pronunciation cues preserve stress and word boundaries',async()=>{
+  const {pronunciation:p}=await import('./motor.mjs')
+  assert.notEqual(p('horo'),p('ĥoro'))
+  assert.equal(p('ĉu vi'),'tʃʃˈu vˈi')
+  assert.equal(p('ĉiumatene'),'tʃi-jumatˈɛnɛ')
+  assert.equal(p('kiu kie kiam'),'kˈi-ju kˈi-jɛ kˈi-jam')
+  assert.equal(p('mi amas vin'),'mˈiʔ ˈamas vˈin')
+  assert.equal(p('ni estas'),'nˈiʔ ˈɛstas')
+  assert.equal(p('mi volas teon'),'mˈi vˈɔlastˈɛ ɔn')
+  assert.equal(p('mi volas teorion'),'mˈi vˈɔlas tɛɔrˈi-jɔn')
+  assert.equal(p('ses'),'sˈɛss')
+  assert.equal(p('lernejo'),'lɛrrnˈɛjɔ')
+})
+
+test('voiced stops before voiceless sounds work in multi-part sentences',async()=>{
+  const {synthesize}=await import('./motor.mjs')
+  for(const speed of [.7,1,1.4]){
+    const b=Buffer.from(await synthesize('Sed ŝi estas apud tiu tablo, sub kiu estas kato.',speed))
+    check(b)
+    assert.ok(b.length>2*44100)
+  }
+})

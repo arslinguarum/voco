@@ -49,13 +49,23 @@ function lines(text){
   }
   return result.flatMap(line=>line.split(/(?<=(?:^|[ ,])(?:sed|sub|apud),) *(?=[a-zĉĝĥĵŝŭ])/))
 }
-const ipa={c:'ts',ĉ:'tʃ',e:'ɛ',g:'ɡ',ĝ:'dʒ',h:'x',ĥ:'x',ĵ:'ʒ',o:'ɔ',ŝ:'ʃ',ŭ:'w'}
-function phones(word){
+// The Polish voice needs a longer velar fricative to contrast ĥ with h.
+const ipa={c:'ts',ĉ:'tʃ',e:'ɛ',g:'ɡ',ĝ:'dʒ',h:'h',ĥ:'xxx',ĵ:'ʒ',o:'ɔ',ŝ:'ʃ',ŭ:'w'}
+function phones(word,offset,line){
   const vowels=[...word.matchAll(/[aeiou]/g)]
   if(vowels.length&&!/^(la|de|al|en|kaj|ke|por|kun|el)$/.test(word)){
     const i=(vowels.at(-2)||vowels[0]).index
     word=word.slice(0,i)+'ˈ'+word.slice(i)
   }
+  // Mark hiatus only after calculating stress from the original spelling.
+  // MC Speech otherwise weakens i to a glide or drops it entirely.
+  word=word.replace(/i(?=ˈ?[aeou])/g,'i-j')
+    .replace(/ˈe(?=o)/g,'ˈe ')
+    .replace(/^ĉˈu$/,'ĉŝˈu')
+    .replace(/^sˈes$/,'sˈess')
+    .replace(/^lern/,'lerrn')
+    .replace(/^s(?=ˈ?i)/,'s_')
+  if(/^[mn]ˈi$/.test(word) && /^ [aeiou]/.test(line.slice(offset+2)))word+='ʔ'
   return Array.from(word,c=>ipa[c]||c).join('').replace(/n(?=[kɡ])/g,'ŋ')
 }
 const rate=22050
@@ -64,7 +74,11 @@ const rate=22050
 const linked = /(?<=^|[ ,])(sed|sub|apud) (?=[a-zĉĝĥĵŝŭ])/g
 const terminal = /(?:^|[ ,])(sed|sub|apud)[.!?,]$/
 export function pronunciation(line){
-  return line.replace(linked,'$1|').replace(/[a-zĉĝĥĵŝŭ]+/g,phones).replaceAll('|','')
+  // A space at this boundary can make the voice say “volas u-teon”.
+  return line
+    .replace(/s (?=teoj?n?(?:[ ,.!?]|$))/g,'s|')
+    .replace(linked,'$1|')
+    .replace(/[a-zĉĝĥĵŝŭ]+/g,phones).replaceAll('|','')
 }
 
 // Use a trailing /s/ as an acoustic marker and remove it at its onset.
@@ -92,12 +106,30 @@ function trimMarker(samples,word){
   }
   if(tail>peak*.85)return null
   // Leave more of the softer release of the final b.
-  return samples.subarray(0,start-frame*(word==='sub'?3:5))
+  return samples.subarray(0,start-frame*(word==='sub'?3:word==='apud'?8:5))
 }
-async function speak(line,speed,useMarker=true){
+// Separate a voiced stop from a following voiceless consonant to
+// prevent Polish regressive devoicing. Remove the next leading pause.
+async function speak(line,speed){
+  const groups=line.split(/(?<=(?:^|[ ,])(?:sed|apud|sub)) (?=[cĉfĥkpstŝ])/)
+  const parts=[]
+  for(const [i,group] of groups.entries()){
+    const last=i===groups.length-1
+    let [voice,pause]=await render(last?group:group+'.',speed)
+    if(i){
+      const onset=voice.findIndex(x=>Math.abs(x)>.008)
+      if(onset>440)voice=voice.subarray(onset-440)
+    }
+    parts.push(voice)
+    if(last)parts.push(pause)
+  }
+  return parts
+}
+async function render(line,speed,useMarker=true){
   const stop=useMarker && line.match(terminal)?.[1]
   const sequence=pronunciation(line)
-  const input=stop?sequence.slice(0,-1)+'s'+sequence.at(-1):sequence
+  const extended=stop==='apud'
+  const input=stop?sequence.slice(0,-1)+(extended?'ʔs':'s')+sequence.at(-1):sequence
   const ids=[...map['^'],...map._]
   for(const c of input)ids.push(...map[c],...map._)
   ids.push(...map['$'])
@@ -106,7 +138,14 @@ async function speak(line,speed,useMarker=true){
     scales:new ort.Tensor('float32',Float32Array.of(.5,1.04/speed,.3),[3])})
   const raw=outputs[model.outputNames[0]].data
   const samples=stop?trimMarker(raw,stop):raw
-  if(!samples)return speak(line,speed,false)
+  if(!samples)return render(line,speed,false)
+  // Soften the initial aspiration up to the first voiced vowel.
+  if(/^h[aeiou]/.test(line)){
+    const onset=samples.findIndex(x=>Math.abs(x)>.055)
+    if(onset>220 && onset<rate*.6){
+      for(let i=0;i<onset;i++)samples[i]*=1-.45*Math.min(1,(onset-i)/220)
+    }
+  }
   for(let i=0;i<110;i++){samples[i]*=i/109;samples[samples.length-i-1]*=i/109}
   return [samples,new Float32Array(Math.floor(rate*(line.endsWith(',')?.1:.24)))]
 }

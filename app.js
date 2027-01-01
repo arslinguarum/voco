@@ -39,7 +39,7 @@ go.onclick=()=>{
   player.pause()
   busy=true;refresh();statusLine.textContent='Preparando la voz…'
   try{
-    worker??=new Worker('./motor.mjs?v=2',{type:'module'})
+    worker??=new Worker('./motor.mjs?v=3',{type:'module'})
     worker.onerror=()=>{worker.terminate();worker=null;finish('No se pudo cargar el motor. Prueba con un navegador actualizado.')}
     worker.onmessage=({data})=>{
       if(typeof data==='string'){statusLine.textContent=data;return}
