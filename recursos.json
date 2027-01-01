@@ -1,0 +1,22 @@
+{
+  "ort.wasm.min.mjs": [
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.mjs",
+    "6ef726f355b791129f7ddf3f62e7877a16b9b777abe87004b8ab306e6b9cf265"
+  ],
+  "ort-wasm-simd-threaded.mjs": [
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.mjs",
+    "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8"
+  ],
+  "ort-wasm-simd-threaded.wasm": [
+    "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm",
+    "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4"
+  ],
+  "voz.onnx": [
+    "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/pl/pl_PL/mc_speech/medium/pl_PL-mc_speech-medium.onnx",
+    "4c926111b26753c1b0804bebc239ab490e9d5a16d1b1f5b6aed291cd884e370a"
+  ],
+  "voz.json": [
+    "https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/pl/pl_PL/mc_speech/medium/pl_PL-mc_speech-medium.onnx.json",
+    "1271c137539ca544acb94d66cea23430b54be8011ce3fba41cff5c8dbed82a16"
+  ]
+}

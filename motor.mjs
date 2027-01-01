@@ -1,0 +1,94 @@
+import * as ort from './ort.wasm.min.mjs'
+ort.env.wasm.numThreads=1
+let model, map
+async function read(path){
+  const res=await fetch(path)
+  if(!res.ok) throw Error(path)
+  return res
+}
+async function load(){
+  postMessage('Preparando MC Speech… Primera carga de 75 MB.')
+  map=(await (await read('voz.json')).json()).phoneme_id_map
+  const parts=await Promise.all(['aa','ab','ac','ad'].map(async id=>(await read('voz-'+id)).arrayBuffer()))
+  const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.byteLength,0))
+  let offset=0
+  for(const p of parts){bytes.set(new Uint8Array(p),offset);offset+=p.byteLength}
+  model=await ort.InferenceSession.create(bytes,{executionProviders:['wasm']})
+}
+const digits='nul unu du tri kvar kvin ses sep ok naŭ'.split(' ')
+function number(n){
+  if(n<10)return digits[n]
+  for(const [base,name] of [[1000,'mil'],[100,'cent'],[10,'dek']]){
+    if(n>=base){
+      const q=Math.floor(n/base),r=n%base
+      return (q===1?'':number(q)+(base===1000?' ':''))+name+(r?' '+number(r):'')
+    }
+  }
+}
+function lines(text){
+  const s=text.normalize().toLowerCase().replace(/([cghjsu])x/g,(_,c)=>'ĉĝĥĵŝŭ'['cghjsu'.indexOf(c)])
+    .replace(/[0-9]+/g,n=>' '+(n.length<=6&&n[0]!=='0'?number(+n):Array.from(n,d=>digits[d]).join(' '))+' ')
+    .replace(/[–—…;:]+/g,', ').replace(/["“”«»()'’()-]/g,' ').replace(/\s+/g,' ').trim()
+  if(!/[aeiou]/.test(s)||/[^a-pr-vzĉĝĥĵŝŭ .,!?]/.test(s))return []
+  const result=[]
+  for(const [,body,end] of s.matchAll(/([^.!?]+)([.!?]*)/g)){
+    let chunk=''
+    for(const word of body.replace(/^[ ,]+|[ ,]+$/g,'').split(' ')){
+      if(chunk.length+word.length>135){result.push(chunk+',');chunk=''}
+      chunk+=(chunk?' ':'')+word
+    }
+    if(chunk)result.push(chunk+(end[0]||'.'))
+  }
+  return result
+}
+const ipa={c:'ts',ĉ:'tʃ',e:'ɛ',g:'ɡ',ĝ:'dʒ',h:'x',ĥ:'x',ĵ:'ʒ',o:'ɔ',ŝ:'ʃ',ŭ:'w'}
+function phones(word){
+  const vowels=[...word.matchAll(/[aeiou]/g)]
+  if(vowels.length&&!/^(la|de|al|en|kaj|ke|por|kun|el)$/.test(word)){
+    const i=(vowels.at(-2)||vowels[0]).index
+    word=word.slice(0,i)+'ˈ'+word.slice(i)
+  }
+  return Array.from(word,c=>ipa[c]||c).join('').replace(/n(?=[kɡ])/g,'ŋ')
+}
+const rate=22050
+async function speak(line,speed){
+  const ids=[...map['^'],...map._]
+  for(const c of line.replace(/[a-zĉĝĥĵŝŭ]+/g,phones))ids.push(...map[c],...map._)
+  ids.push(...map['$'])
+  const int=(a,shape)=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),shape)
+  const outputs=await model.run({input:int(ids,[1,ids.length]),input_lengths:int([ids.length],[1]),
+    scales:new ort.Tensor('float32',Float32Array.of(.5,1.04/speed,.3),[3])})
+  const samples=outputs[model.outputNames[0]].data
+  for(let i=0;i<110;i++){samples[i]*=i/109;samples[samples.length-i-1]*=i/109}
+  return [samples,new Float32Array(Math.floor(rate*(line.endsWith(',')?.1:.24)))]
+}
+function wav(parts){
+  const n=parts.reduce((sum,p)=>sum+p.length,0)
+  const buf=new ArrayBuffer(44+n*2),v=new DataView(buf)
+  let pos=0,peak=0
+  function ascii(s){for(const c of s)v.setUint8(pos++,c.charCodeAt(0))}
+  function u32(i){v.setUint32(pos,i,true);pos+=4}
+  function u16(i){v.setUint16(pos,i,true);pos+=2}
+  ascii('RIFF');u32(36+n*2);ascii('WAVEfmt ');u32(16);u16(1);u16(1)
+  u32(rate);u32(rate*2);u16(2);u16(16);ascii('data');u32(n*2)
+  for(const p of parts)for(const x of p)peak=Math.max(peak,Math.abs(x))
+  if(!Number.isFinite(peak)||peak<1e-6)throw Error('audio')
+  for(const p of parts)for(const x of p)u16(Math.round(x*29000/peak))
+  return buf
+}
+self.onmessage=async({data:{text,speed}})=>{
+  try{
+    const chunks=lines(text)
+    if(!chunks.length)return postMessage({error:'Usa palabras en esperanto, números y puntuación básica.'})
+    if(chunks.join('').length>1200||chunks.length>60||chunks.some(s=>/[^ ,.!?]{81}/.test(s)))
+      return postMessage({error:'Acorta las palabras, los números o el número de frases.'})
+    if(!model)await load()
+    const parts=[]
+    for(const [i,line] of chunks.entries()){
+      postMessage('Generando voz… '+(i+1)+' de '+chunks.length)
+      parts.push(...await speak(line,speed))
+    }
+    const audio=wav(parts)
+    postMessage({audio},[audio])
+  }catch(e){console.error(e);postMessage({error:'No se pudo generar la voz. Recarga la página y prueba con un texto más corto.'})}
+}

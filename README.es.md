@@ -1,0 +1,27 @@
+# Voĉo
+
+Aplicación gratuita para escuchar esperanto y descargar WAV. Utiliza únicamente la voz polaca MC Speech. La síntesis se realiza en el navegador. El texto nunca se envía al servidor.
+
+## Uso local
+
+Descomprime el ZIP en una carpeta nueva. Desde esa carpeta, con Python 3, curl y conexión a internet para la preparación inicial, ejecuta
+
+```sh
+python3 preparar.py
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Abre http://127.0.0.1:8080 en un navegador moderno con WebAssembly SIMD. Escribe «Ĉu vi ŝatas Esperanton?», pulsa Generar voz y descarga el WAV. Usa Ctrl+C para detener el servidor. Tras la preparación puedes trabajar sin internet.
+
+## Cómo contribuir
+
+La interfaz está en index.html, estilo.css y app.js. La pronunciación, el acento y la síntesis están en motor.mjs. Para proponer una mejora fonética incluye el texto, la pronunciación esperada y el navegador de prueba. Comprueba también el sistema X con «Cxu vi sxatas Esperanton?». La voz aproxima algunos sonidos, en particular h y ĥ.
+
+## Licencias y recursos
+
+El código original de la web y de preparación se ofrece bajo MIT (LICENSE). Conserva el aviso al compartirlo. La muestra ejemplo.wav es una síntesis de MC Speech. La web incluye los recursos de inferencia. preparar.py descarga versiones fijas y verifica sus SHA-256 con recursos.json.
+
+- ONNX Runtime Web 1.22.0 de Microsoft, MIT. Véanse LICENSE-ORT.txt y ThirdPartyNotices.txt.
+- [MC Speech](https://huggingface.co/rhasspy/piper-voices/tree/8d2c956a41f53fda9e69322732b123196795ab29/pl/pl_PL/mc_speech/medium) procede de rhasspy/piper-voices. El repositorio declara MIT. MC-Speech.txt identifica los datos como CC0. Esa ficha no especifica por separado los términos de los pesos. Revisa sus condiciones antes de realojarlos. Servir la web ya preparada también entrega los pesos al navegador.
+
+El servidor de Python es solo para pruebas locales. Para un sitio estático, el servidor debe servir .mjs como JavaScript y .wasm como application/wasm.

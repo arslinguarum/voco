@@ -1,0 +1,27 @@
+# Voĉo
+
+[English](README.en.md) · [Español](README.es.md)
+
+Voĉo laŭtlegas Esperantan tekston rekte en via retumilo. Vi povas aŭskulti la rezulton kaj elŝuti WAV-dosieron sen registriĝo aŭ pago. La teksto restas en via aparato.
+
+## Kiel uzi Voĉon
+
+Skribu ĝis 600 signojn. Uzu la butonojn por ĉ, ĝ, ĥ, ĵ, ŝ, ŭ aŭ tajpu cx, gx, hx, jx, sx, ux. Elektu la rapidecon kaj alklaku **Generar voz**. La unua fojo postulas ĉirkaŭ 75 MB da datumoj. Alklaku **Descargar WAV** por konservi la sonon.
+
+Voĉo uzas nur la polan voĉon MC Speech. La prononco estas proksimuma. Ekzemple, h kaj ĥ povas soni same.
+
+## Loka uzo
+
+Elŝutu la projekton kaj rulu la jenan komandon en ĝia dosierujo.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Malfermu http://127.0.0.1:8080 en moderna retumilo kun WebAssembly SIMD. Por haltigi la servilon premu Ctrl+C.
+
+## Kontribuoj
+
+Proponu ŝanĝojn per GitHub. Por raporti prononcan problemon, aldonu la frazon, la atendatan prononcon kaj la retumilon. La dosiero motor.mjs enhavas la regulojn pri prononco kaj akcento.
+
+La propra kodo de Voĉo estas disponebla laŭ la [MIT-permesilo](LICENSE). Vidu la [informojn pri la voĉo kaj la aliaj komponantoj](NOTICE.md).

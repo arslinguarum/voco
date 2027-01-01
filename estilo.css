@@ -1,0 +1,54 @@
+*{box-sizing:border-box}
+body{margin:0;color:#231f3c;background:radial-gradient(ellipse at 75% 16%,#eee9ff,transparent 58%),#f7f6fc;min-height:100vh;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+header,main{width:min(900px,92%);margin:auto}
+header,.row,.options,.voice,.player,strong,button,a,footer,span{display:flex;align-items:center}
+header,.row,.options,.player{justify-content:space-between}
+header{height:84px;border-bottom:1px solid #dedbe9}
+strong{font-size:27px;letter-spacing:-1.3px;gap:10px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+strong svg{width:36px;height:36px;stroke:none}
+button,a{font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;gap:8px;justify-content:center;text-decoration:none;background:none;border:none;color:#605b74;padding:7px 0}
+button:hover,a:hover{color:#5432dc}
+i{border:1.6px solid;border-radius:50%;font:600 12px/16px Arial;width:19px;height:19px}
+.hero{position:relative;margin:36px 0}
+h1{font-size:clamp(42px,6vw,66px);line-height:1.01;letter-spacing:-.055em;margin:0}
+em{font-style:normal;color:#6344df}
+#art{position:absolute;width:49%;height:115%;right:0;top:-6%;stroke:none}
+section{padding:24px 30px;background:white;border-radius:23px;border:1px solid #e6e2f1;box-shadow:0 6px 26px #36256408,0 2px 4px #36256404}
+label,.voice,b{font-weight:600}
+textarea{margin:10px 0;width:100%;height:127px;resize:vertical;font-family:inherit;font-size:22px;line-height:1.55;border:none;color:#322d48;padding:3px 0}
+textarea:focus{outline:none;box-shadow:0 2px #856cf3}
+#keys{display:flex;gap:7px}
+#keys button{width:36px;height:34px;background:#f3f0ff;color:#583fc4;border-radius:8px;font-size:18px}
+#keys button:hover{background:#e6dfff}
+small,footer{display:block;color:#716b85;font-size:13px;font-weight:400}
+.options{margin-top:22px;padding-top:22px;border-top:1px solid #ebe8f1;gap:24px}
+.voice{gap:12px}
+span{background:#eeeaff;color:#694bdc;border-radius:50%;width:44px;height:44px;justify-content:center}
+span svg,#go svg{height:23px;width:23px}
+.speed{width:25%;font-size:14px}
+output{float:right;color:#5e40d0;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:#6747df;width:100%;margin:7px 0 0;cursor:pointer}
+#go{background:#6344dd;color:white;border-radius:13px;font-size:17px;width:30%;height:55px;box-shadow:0 4px 9px #583ccb23;gap:12px}
+#go:hover{background:#5131ce}
+button:disabled{opacity:.55;cursor:default}
+.player{margin-top:18px;gap:18px}
+audio{width:42%;height:42px}
+a{padding:12px 17px;border-radius:12px;border:1px solid #d5ccfb;color:#593bd0}
+a:hover{background:#f3efff}
+footer{display:flex;gap:6px;justify-content:center;padding:23px 0}
+footer svg{width:16px}
+#status:not(:empty){margin-top:16px;color:#6145bf}
+dialog{max-width:min(440px,92%);border:0;border-radius:20px;padding:26px;color:inherit}
+dialog::backdrop{background:#21183f66}
+dialog button{float:right;font-size:28px;padding:0 6px}
+h2{margin:0}
+@media(max-width:720px){
+header{height:66px}.hero{margin:25px 0}#art{width:34%;right:-2%}h1{font-size:min(10vw,50px)}
+section{padding:16px;border-radius:18px}textarea{font-size:19px;height:124px}
+#keys{gap:4px}#keys button{width:clamp(26px,8vw,36px)}small{font-size:12px}
+.options,.player{flex-wrap:wrap;gap:16px}.options{margin-top:17px;padding-top:17px}
+.voice{gap:6px;font-size:14px}span{width:32px;height:32px}.speed{width:43%;font-size:12px}
+#go,audio{width:100%}#go{height:49px}.player{display:grid;grid-template-columns:1fr auto;gap:12px}
+audio{grid-row:2;grid-column:1/-1;min-width:0}a{padding:10px;font-size:13px}.player b{font-size:14px}
+}
