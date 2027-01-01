@@ -1,4 +1,4 @@
-# Voĉo
+# Voĉo · Ars Linguarum
 
 Aplicación gratuita para escuchar esperanto y descargar WAV. Utiliza únicamente la voz polaca MC Speech. La síntesis se realiza en el navegador. El texto nunca se envía al servidor.
 

@@ -1,4 +1,4 @@
-# Voĉo
+# Voĉo · Ars Linguarum
 
 [English](README.en.md) · [Español](README.es.md)
 
