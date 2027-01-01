@@ -38,3 +38,19 @@ test('batch keeps going after errors and protects existing files',t=>{
     check(b)
   }
 })
+
+test('link final stops without changing stress or real vowels',async()=>{
+  const {pronunciation,synthesize}=await import('./motor.mjs')
+  assert.equal(pronunciation('sed mi.'),'sˈɛdmˈi.')
+  assert.equal(pronunciation('sub la tablo.'),'sˈubla tˈablɔ.')
+  assert.equal(pronunciation('apud li.'),'ˈapudlˈi.')
+  assert.equal(pronunciation('sedu. sed, mi.'),'sˈɛdu. sˈɛd, mˈi.')
+  assert.equal(pronunciation('posedu ĝin.'),'pɔsˈɛdu dʒˈin.')
+  for(const speed of [.7,1,1.4]){
+    const b=Buffer.from(await synthesize('Sed. Sub. Apud.',speed))
+    check(b)
+    assert.ok(b.length>1.3*44100)
+    const samples=new Int16Array(b.buffer,b.byteOffset+44,(b.length-44)/2)
+    assert.ok(samples.slice(-5000).every(x=>x===0))
+  }
+})

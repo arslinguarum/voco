@@ -47,7 +47,7 @@ function lines(text){
     }
     if(chunk)result.push(chunk+(end[0]||'.'))
   }
-  return result
+  return result.flatMap(line=>line.split(/(?<=(?:^|[ ,])(?:sed|sub|apud),) *(?=[a-zĉĝĥĵŝŭ])/))
 }
 const ipa={c:'ts',ĉ:'tʃ',e:'ɛ',g:'ɡ',ĝ:'dʒ',h:'x',ĥ:'x',ĵ:'ʒ',o:'ɔ',ŝ:'ʃ',ŭ:'w'}
 function phones(word){
@@ -59,14 +59,54 @@ function phones(word){
   return Array.from(word,c=>ipa[c]||c).join('').replace(/n(?=[kɡ])/g,'ŋ')
 }
 const rate=22050
-async function speak(line,speed){
+// MC Speech adds a vowel after some voiced stops at a word boundary.
+// Link phonemes only after assigning stress to each word separately.
+const linked = /(?<=^|[ ,])(sed|sub|apud) (?=[a-zĉĝĥĵŝŭ])/g
+const terminal = /(?:^|[ ,])(sed|sub|apud)[.!?,]$/
+export function pronunciation(line){
+  return line.replace(linked,'$1|').replace(/[a-zĉĝĥĵŝŭ]+/g,phones).replaceAll('|','')
+}
+
+// Use a trailing /s/ as an acoustic marker and remove it at its onset.
+function trimMarker(samples,word){
+  const frame=110
+  let start=0,last=0
+  for(let i=0;i+frame<=samples.length;i+=frame){
+    let crossings=0,power=0
+    for(let j=i+1;j<i+frame;j++){
+      if(samples[j]*samples[j-1]<0)crossings++
+      power+=samples[j]**2
+    }
+    if(crossings>35 && power>0.0001){
+      if(i-last>frame*5)start=i
+      last=i
+    }
+  }
+  // Reject a missing marker or an initial /s/ followed by a loud vowel.
+  if(start<frame*12 || last-start<frame*3)return null
+  let peak=0,tail=0
+  for(let i=0;i<samples.length;i++){
+    const level=Math.abs(samples[i])
+    if(i>=start)tail=Math.max(tail,level)
+    else peak=Math.max(peak,level)
+  }
+  if(tail>peak*.85)return null
+  // Leave more of the softer release of the final b.
+  return samples.subarray(0,start-frame*(word==='sub'?3:5))
+}
+async function speak(line,speed,useMarker=true){
+  const stop=useMarker && line.match(terminal)?.[1]
+  const sequence=pronunciation(line)
+  const input=stop?sequence.slice(0,-1)+'s'+sequence.at(-1):sequence
   const ids=[...map['^'],...map._]
-  for(const c of line.replace(/[a-zĉĝĥĵŝŭ]+/g,phones))ids.push(...map[c],...map._)
+  for(const c of input)ids.push(...map[c],...map._)
   ids.push(...map['$'])
   const int=(a,shape)=>new ort.Tensor('int64',BigInt64Array.from(a,BigInt),shape)
   const outputs=await model.run({input:int(ids,[1,ids.length]),input_lengths:int([ids.length],[1]),
     scales:new ort.Tensor('float32',Float32Array.of(.5,1.04/speed,.3),[3])})
-  const samples=outputs[model.outputNames[0]].data
+  const raw=outputs[model.outputNames[0]].data
+  const samples=stop?trimMarker(raw,stop):raw
+  if(!samples)return speak(line,speed,false)
   for(let i=0;i<110;i++){samples[i]*=i/109;samples[samples.length-i-1]*=i/109}
   return [samples,new Float32Array(Math.floor(rate*(line.endsWith(',')?.1:.24)))]
 }
